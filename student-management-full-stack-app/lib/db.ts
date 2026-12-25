@@ -1,11 +1,11 @@
 import mongoose from "mongoose";
 
 // connect the env file and mongodb url
-const MONGODB_URI = process.env.MONGODB_URI!;
+const MONGODB_URI = process.env.MONGO_URL!;
 
 // check out the url
 if (!MONGODB_URI) {
-  throw new Error("Please define MONGODB_URI");
+  throw new Error("Please define MONGODB_URI in your .env file");
 }
 
 // create a cached variable to store the connection and promise
