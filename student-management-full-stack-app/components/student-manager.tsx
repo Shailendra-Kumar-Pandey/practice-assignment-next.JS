@@ -1,7 +1,13 @@
 "use client";
 
-import { type FormEvent, useCallback, useMemo, useState } from "react";
+import { type FormEvent, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  createStudentAction,
+  deleteStudentAction,
+  updateStudentAction,
+} from "@/app/actions";
 
 export type Student = {
   _id: string;
@@ -16,67 +22,23 @@ type StudentForm = {
   age: string;
 };
 
-type ApiResponse<T> = {
-  success: boolean;
-  message?: string;
-  data?: T;
-};
-
 const emptyForm: StudentForm = { name: "", email: "", age: "" };
 
 type StudentManagerProps = {
   initialStudents: Student[];
 };
 
-async function requestApi<T>(url: string, options?: RequestInit): Promise<ApiResponse<T>> {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options?.headers,
-    },
-  });
-  const responseText = await response.text();
-  let result: ApiResponse<T>;
-  try {
-    result = JSON.parse(responseText) as ApiResponse<T>;
-  } catch {
-    throw new Error(response.ok ? "The server returned an invalid response." : `Request failed (${response.status}).`);
-  }
-
-  if (!response.ok || !result.success) {
-    throw new Error(result.message || "Something went wrong. Please try again.");
-  }
-
-  return result;
-}
-
 export default function StudentManager({ initialStudents }: StudentManagerProps) {
-  const [students, setStudents] = useState<Student[]>(initialStudents);
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const students = initialStudents;
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<StudentForm>(emptyForm);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editing, setEditing] = useState<Student | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-
-  const loadStudents = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const result = await requestApi<Student[]>("/api/student");
-      setStudents(result.data ?? []);
-    } catch (error) {
-      setNotice({
-        text: error instanceof Error ? error.message : "Unable to load students.",
-        isError: true,
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
 
   const filteredStudents = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -130,61 +92,53 @@ export default function StudentManager({ initialStudents }: StudentManagerProps)
       return;
     }
 
-    setIsSaving(true);
     setFormError(null);
-    try {
-      if (editing) {
-        const changes: Partial<Omit<Student, "_id">> = {};
-        if (payload.name !== editing.name) changes.name = payload.name;
-        if (payload.email !== editing.email) changes.email = payload.email;
-        if (payload.age !== editing.age) changes.age = payload.age;
+    if (editing &&
+      payload.name === editing.name &&
+      payload.email === editing.email &&
+      payload.age === editing.age
+    ) {
+      setFormError("There are no changes to save.");
+      return;
+    }
 
-        if (Object.keys(changes).length === 0) {
-          setFormError("There are no changes to save.");
-          setIsSaving(false);
+    startTransition(async () => {
+      try {
+        const result = editing
+          ? await updateStudentAction(editing._id, payload)
+          : await createStudentAction(payload);
+
+        if (!result.success) {
+          setFormError(result.message);
           return;
         }
 
-        const method = Object.keys(changes).length === 3 ? "PUT" : "PATCH";
-        await requestApi<Student>(`/api/student/${editing._id}`, {
-          method,
-          body: JSON.stringify(method === "PUT" ? payload : changes),
-        });
-        setNotice({ text: "Student details updated.", isError: false });
-      } else {
-        await requestApi<Student>("/api/student", {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
-        setNotice({ text: "Student added successfully.", isError: false });
+        setNotice({ text: result.message, isError: false });
+        closeForm();
+      } catch (error) {
+        setFormError(error instanceof Error ? error.message : "Unable to save student.");
       }
-
-      closeForm();
-      await loadStudents();
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Unable to save student.");
-    } finally {
-      setIsSaving(false);
-    }
+    });
   }
 
   async function handleDelete(student: Student) {
     if (!window.confirm(`Delete ${student.name} from the directory?`)) return;
 
-    setDeletingId(student._id);
     setNotice(null);
-    try {
-      await requestApi<never>(`/api/student/${student._id}`, { method: "DELETE" });
-      setStudents((current) => current.filter((item) => item._id !== student._id));
-      setNotice({ text: `${student.name} was removed.`, isError: false });
-    } catch (error) {
-      setNotice({
-        text: error instanceof Error ? error.message : "Unable to delete student.",
-        isError: true,
-      });
-    } finally {
-      setDeletingId(null);
-    }
+    setDeletingId(student._id);
+    startTransition(async () => {
+      try {
+        const result = await deleteStudentAction(student._id);
+        setNotice({ text: result.message, isError: !result.success });
+      } catch (error) {
+        setNotice({
+          text: error instanceof Error ? error.message : "Unable to delete student.",
+          isError: true,
+        });
+      } finally {
+        setDeletingId(null);
+      }
+    });
   }
 
   return (
@@ -267,9 +221,7 @@ export default function StudentManager({ initialStudents }: StudentManagerProps)
                   <tr><th>STUDENT</th><th>EMAIL ADDRESS</th><th>AGE</th><th className="actions-heading">ACTIONS</th></tr>
                 </thead>
                 <tbody>
-                  {isLoading ? (
-                    <tr><td className="table-message" colSpan={4}>Loading student records...</td></tr>
-                  ) : filteredStudents.length === 0 ? (
+                  {filteredStudents.length === 0 ? (
                     <tr>
                       <td className="table-message" colSpan={4}>
                         {search ? "No students match your search." : "No student records yet. Add your first student to get started."}
@@ -292,7 +244,7 @@ export default function StudentManager({ initialStudents }: StudentManagerProps)
                             type="button"
                             className="text-button delete-action"
                             onClick={() => void handleDelete(student)}
-                            disabled={deletingId === student._id}
+                            disabled={isPending || deletingId === student._id}
                           >
                             {deletingId === student._id ? "Deleting..." : "Delete"}
                           </button>
@@ -305,7 +257,7 @@ export default function StudentManager({ initialStudents }: StudentManagerProps)
             </div>
             <div className="table-footer">
               Showing <strong>{filteredStudents.length}</strong> of <strong>{students.length}</strong> students
-              <button type="button" className="refresh-button" onClick={() => void loadStudents()} disabled={isLoading}>
+              <button type="button" className="refresh-button" onClick={() => startTransition(() => router.refresh())} disabled={isPending}>
                 ↻ Refresh
               </button>
             </div>
@@ -317,12 +269,12 @@ export default function StudentManager({ initialStudents }: StudentManagerProps)
 
       {isFormOpen ? (
         <div className="modal-backdrop" onMouseDown={(event) => {
-          if (event.target === event.currentTarget && !isSaving) closeForm();
+          if (event.target === event.currentTarget && !isPending) closeForm();
         }}>
           <section className="student-modal" role="dialog" aria-modal="true" aria-labelledby="student-form-title">
             <div className="modal-heading">
               <div><div className="eyebrow">{editing ? "EDIT RECORD" : "NEW RECORD"}</div><h2 id="student-form-title">{editing ? "Update student" : "Add a student"}</h2></div>
-              <button type="button" className="modal-close" onClick={closeForm} aria-label="Close form" disabled={isSaving}>×</button>
+              <button type="button" className="modal-close" onClick={closeForm} aria-label="Close form" disabled={isPending}>×</button>
             </div>
             <p className="modal-description">{editing ? "Make changes to this student’s details." : "Enter the details below to add a student to your directory."}</p>
             {formError && <div className="form-error" role="alert">{formError}</div>}
@@ -337,8 +289,8 @@ export default function StudentManager({ initialStudents }: StudentManagerProps)
                 <input required type="number" min="1" max="120" step="1" value={form.age} onChange={(event) => setForm({ ...form, age: event.target.value })} placeholder="e.g. 20" />
               </label>
               <div className="modal-actions">
-                <button type="button" className="secondary-button" onClick={closeForm} disabled={isSaving}>Cancel</button>
-                <button type="submit" className="primary-button" disabled={isSaving}>{isSaving ? "Saving..." : editing ? "Save changes" : "Add student"}</button>
+                <button type="button" className="secondary-button" onClick={closeForm} disabled={isPending}>Cancel</button>
+                <button type="submit" className="primary-button" disabled={isPending}>{isPending ? "Saving..." : editing ? "Save changes" : "Add student"}</button>
               </div>
             </form>
           </section>
