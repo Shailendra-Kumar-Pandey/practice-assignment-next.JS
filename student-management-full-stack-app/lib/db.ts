@@ -5,7 +5,7 @@ const MONGODB_URI = process.env.MONGO_URL!;
 
 // check out the url
 if (!MONGODB_URI) {
-  throw new Error("Please define MONGODB_URI in your .env file");
+  throw new Error("Please define MONGO_URL in your .env.local file");
 }
 
 // create a cached variable to store the connection and promise

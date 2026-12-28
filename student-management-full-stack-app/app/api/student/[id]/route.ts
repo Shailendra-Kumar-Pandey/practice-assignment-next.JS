@@ -76,19 +76,16 @@ export async function PUT(
     );
   }
 
-  // email validation: check my database email is unique (must not be already in the database)
-  
-    const existingStudent = await Student.findOne({ email });
-    if (existingStudent) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Email already exists",
-        },
-        { status: 400 }
-      );
-    }
- 
+  const existingStudent = await Student.findOne({ email, _id: { $ne: id } });
+  if (existingStudent) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Email already exists",
+      },
+      { status: 400 }
+    );
+  }
 
   oldStudent.name = name;
   oldStudent.email = email;
@@ -120,15 +117,57 @@ export async function PATCH(
     );
   }
 
-  const updates = await request.json();
+  const updates: unknown = await request.json();
 
-  // Check if updates object is empty
-  if (Object.keys(updates).length === 0) {
+  if (!updates || typeof updates !== "object" || Array.isArray(updates)) {
+    return NextResponse.json(
+      { success: false, message: "Updates must be an object" },
+      { status: 400 }
+    );
+  }
+
+  const fields = Object.keys(updates);
+  if (fields.length === 0) {
     return NextResponse.json(
       {
         success: false,
         message: "No updates provided",
       },
+      { status: 400 }
+    );
+  }
+
+  if (fields.some((field) => !["name", "email", "age"].includes(field))) {
+    return NextResponse.json(
+      { success: false, message: "Only name, email, and age can be updated" },
+      { status: 400 }
+    );
+  }
+
+  const partial = updates as Partial<{ name: unknown; email: unknown; age: unknown }>;
+  if ("name" in partial && (typeof partial.name !== "string" || !partial.name.trim())) {
+    return NextResponse.json(
+      { success: false, message: "Name cannot be empty" },
+      { status: 400 }
+    );
+  }
+  if ("email" in partial && (
+    typeof partial.email !== "string" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(partial.email)
+  )) {
+    return NextResponse.json(
+      { success: false, message: "Invalid email format" },
+      { status: 400 }
+    );
+  }
+  if ("age" in partial && (
+    typeof partial.age !== "number" ||
+    !Number.isInteger(partial.age) ||
+    partial.age < 1 ||
+    partial.age > 120
+  )) {
+    return NextResponse.json(
+      { success: false, message: "Age must be a whole number between 1 and 120" },
       { status: 400 }
     );
   }
@@ -147,7 +186,22 @@ export async function PATCH(
     );
   }
 
-  Object.assign(oldStudent, updates);
+  if (typeof partial.email === "string") {
+    const existingStudent = await Student.findOne({
+      email: partial.email,
+      _id: { $ne: id },
+    });
+    if (existingStudent) {
+      return NextResponse.json(
+        { success: false, message: "Email already exists" },
+        { status: 400 }
+      );
+    }
+  }
+
+  if (typeof partial.name === "string") oldStudent.name = partial.name.trim();
+  if (typeof partial.email === "string") oldStudent.email = partial.email;
+  if (typeof partial.age === "number") oldStudent.age = partial.age;
   await oldStudent.save();
 
   return NextResponse.json({

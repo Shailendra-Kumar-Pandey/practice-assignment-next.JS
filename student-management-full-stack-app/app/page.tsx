@@ -1,16 +1,37 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { connectDB } from "@/lib/db";
+import Student from "@/models/Student";
+import StudentManager from "@/components/student-manager";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-between p-24">
-    <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={500}
-          height={50}
-          priority
-        />
-  </div>
+    <Suspense fallback={<StudentDirectoryFallback />}>
+      <StudentDirectory />
+    </Suspense>
+  );
+}
+
+async function StudentDirectory() {
+  await connection();
+  await connectDB();
+
+  const records = await Student.find().lean();
+  const students = records.map((student) => ({
+    _id: student._id.toString(),
+    name: student.name,
+    email: student.email,
+    age: student.age,
+  }));
+
+  return <StudentManager initialStudents={students} />;
+}
+
+function StudentDirectoryFallback() {
+  return (
+    <main className="server-loading">
+      <span className="online-dot" />
+      <span>Loading student directory...</span>
+    </main>
   );
 }
