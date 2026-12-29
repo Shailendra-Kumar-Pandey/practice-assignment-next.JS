@@ -1,69 +1,98 @@
-import Image from "next/image";
+import Link from "next/link";
+
+const highlights = [
+  {
+    number: "01",
+    title: "One secure sign-in",
+    description:
+      "A simple entry point for your university community, backed by protected sessions.",
+  },
+  {
+    number: "02",
+    title: "The right access",
+    description:
+      "Dedicated spaces for students, teachers, and administrators, with permissions checked on the server.",
+  },
+  {
+    number: "03",
+    title: "Built for campus",
+    description:
+      "Keep your academic work and campus resources organized in one trusted place.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="landing">
+      <header className="topbar">
+        <Link className="brand" href="/" aria-label="Northstar University home">
+          <span className="brand-mark">N</span>
+          <span>Northstar<span className="brand-light"> University</span></span>
+        </Link>
+        <nav className="topbar-actions" aria-label="Main navigation">
+          <Link className="nav-login" href="/login">Log in</Link>
+          <Link className="button button-dark button-small" href="/register">
+            Join the university <span aria-hidden="true">↗</span>
+          </Link>
+        </nav>
+      </header>
+
+      <section className="hero">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="status-dot" /> YOUR CAMPUS, CONNECTED</div>
+          <h1>Everything starts<br />with <span>belonging.</span></h1>
+          <p className="hero-description">
+            Your university home for learning, teaching, and leading. Sign in
+            securely and get to the work that matters.
           </p>
+          <div className="hero-actions">
+            <Link className="button button-dark" href="/login">
+              Access your account <span aria-hidden="true">→</span>
+            </Link>
+            <Link className="button button-outline" href="/register">
+              Create a student account
+            </Link>
+          </div>
+          <div className="hero-note">
+            <span className="avatar-stack" aria-hidden="true">
+              <i>J</i><i>M</i><i>A</i>
+            </span>
+            <span>One community. Three ways to make an impact.</span>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="hero-art" aria-label="Abstract illustration of a university campus">
+          <div className="art-orbit orbit-one" />
+          <div className="art-orbit orbit-two" />
+          <div className="art-sun" />
+          <div className="art-building">
+            <div className="building-roof" />
+            <div className="building-body">
+              <span /><span /><span /><span /><span />
+            </div>
+            <div className="building-steps" />
+          </div>
+          <div className="art-ground" />
+          <div className="art-label label-top"><b>01</b><span>LEARN<br />TOGETHER</span></div>
+          <div className="art-label label-bottom"><span>EST. FOR<br />WHAT&apos;S NEXT</span><b>✳</b></div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="feature-strip" aria-label="Platform benefits">
+        {highlights.map((item) => (
+          <article className="feature" key={item.number}>
+            <span className="feature-number">{item.number}</span>
+            <div>
+              <h2>{item.title}</h2>
+              <p>{item.description}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <footer className="landing-footer">
+        <span>© 2026 Northstar University</span>
+        <span>Curiosity takes us further.</span>
+      </footer>
+    </main>
   );
 }

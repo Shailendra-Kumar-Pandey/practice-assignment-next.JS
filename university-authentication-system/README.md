@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Northstar University Authentication
 
-## Getting Started
+A Next.js authentication starter with student registration, bcrypt password hashing, JWT sessions in HTTP-only cookies, and role-protected admin, teacher, and student dashboards.
 
-First, run the development server:
+## Requirements
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js supported by the installed Next.js version
+- A MongoDB database
+- A JWT signing secret of at least 32 bytes
+
+Create `.env.local` in this directory:
+
+```env
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>
+JWT_SECRET=replace-this-with-a-random-secret-at-least-32-bytes-long
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Keep `.env.local` private and do not commit real credentials. Generate a secret with a password manager or a cryptographically secure random generator.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Start the application
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+Open [http://localhost:3000](http://localhost:3000), create a student account, then sign in. The account is created with the `student` role; the registration API intentionally does not accept a role from the browser.
 
-To learn more about Next.js, take a look at the following resources:
+## Roles
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The user schema supports `admin`, `teacher`, and `student`. Only trusted university operators should assign or change privileged roles. To promote an existing account, update its `role` field in the `users` collection using an authenticated administrative process or a trusted database console. Do not expose a public role-change endpoint.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Each dashboard API request verifies the signed session and checks the user's current database role. A signed-in user cannot access another role's dashboard by changing the URL. The session expires after eight hours; logging out clears the HTTP-only cookie.
 
-## Deploy on Vercel
+## Authentication endpoints
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `POST /api/auth/register` — validates and creates a student account, preventing duplicate email addresses.
+- `POST /api/auth/login` — verifies credentials and creates an HTTP-only JWT cookie.
+- `POST /api/auth/logout` — expires the session cookie.
+- `GET /api/auth/me` — returns the current account profile.
+- `GET /api/dashboard/{admin|teacher|student}` — role-protected dashboard data.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Registration validates name, email, and password. Passwords are hashed with bcrypt; the database stores only the hash. Login failures return a generic invalid-credentials message.
+
+## Production notes
+
+Use HTTPS in production; the session cookie is marked `Secure` automatically in production mode. Use a high-entropy secret and a restricted MongoDB user. For multi-instance deployments, add a shared rate limiter and centralized session revocation if required by your threat model.
