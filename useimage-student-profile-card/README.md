@@ -1,4 +1,11 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VitricIQ Student Profile Card
+
+A responsive Next.js student profile card using a local portrait, a remote
+campus banner, and the Inter font.
+
+Run locally with `npm run dev`. The local portrait is stored in
+`public/images/student-portrait.svg`. Remote Next.js images are restricted to
+the configured `images.unsplash.com` campus image path in `next.config.ts`.
 
 ## Getting Started
 

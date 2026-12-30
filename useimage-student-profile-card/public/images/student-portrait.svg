@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760" fill="none">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1000" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DCEBFA"/>
+      <stop offset="1" stop-color="#B9D2EB"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="300" y1="470" x2="700" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="760" fill="url(#background)"/>
+  <circle cx="822" cy="142" r="115" fill="#EFF6FF" fill-opacity=".72"/>
+  <path d="M124 760c36-175 179-268 376-268s340 93 376 268H124Z" fill="url(#shirt)"/>
+  <path d="M374 470h252l48 105-174 132-174-132 48-105Z" fill="#F8FAFC"/>
+  <path d="M405 215c0-104 64-171 145-171s145 67 145 171v97c0 104-64 176-145 176s-145-72-145-176v-97Z" fill="#8C583D"/>
+  <path d="M397 259c-17-111 17-205 112-225 20-40 110-42 171-9 54 29 85 91 70 178-32-37-65-57-108-62-41-5-81 12-123 33-38 19-78 45-122 85Z" fill="#1E293B"/>
+  <path d="M457 295c19-15 44-15 62 0M573 295c19-15 44-15 62 0" stroke="#1F2937" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="488" cy="324" r="8" fill="#172033"/>
+  <circle cx="603" cy="324" r="8" fill="#172033"/>
+  <path d="M520 383c19 15 43 15 62 0" stroke="#5B2F29" stroke-width="10" stroke-linecap="round"/>
+  <path d="M411 257c-28 4-47 34-45 67 2 27 16 45 38 47M685 257c28 4 47 34 45 67-2 27-16 45-38 47" fill="#8C583D"/>
+  <path d="M405 489c35 53 73 80 136 80s101-27 136-80l-36-35H441l-36 35Z" fill="#8C583D"/>
+  <path d="M281 760c38-131 111-203 219-224l41 118 41-118c108 21 181 93 219 224H281Z" fill="url(#shirt)"/>
+</svg>
