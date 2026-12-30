@@ -1,4 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Northstar University Portal
+
+A small Next.js university portal with cookie-based authentication, student and
+administrator dashboards, and independently protected API routes.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+In development, the sign-in page provides two demo accounts:
+
+- Admin: `admin@university.edu` / `Admin123!`
+- Student: `student@university.edu` / `Student123!`
+
+The admin dashboard is available at `/admin`. Student accounts are redirected
+to `/unauthorized` if they try to access it. The `GET /api/admin/overview`
+endpoint independently returns `401` without a valid session and `403` for
+authenticated non-admin users.
+
+In production, configure `SESSION_SECRET` with a random value of at least 32
+characters, plus `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STUDENT_EMAIL`, and
+`STUDENT_PASSWORD`. Development demo credentials are disabled in production.
+This project uses a small environment-configured account set for the exercise;
+use a persistent identity store and password hashing for a real deployment.
+
+## Authentication behavior
+
+- `proxy.ts` redirects requests without a session cookie from `/dashboard` to
+  `/login`, and redirects cookie-holding requests away from `/login`.
+- Server pages validate the signed, expiring session token with
+  `getCurrentUser()` rather than relying on the proxy check alone.
+- API route handlers perform their own authentication and authorization checks;
+  the proxy does not protect API routes.
 
 ## Getting Started
 
