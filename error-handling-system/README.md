@@ -1,4 +1,15 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Northstar University Error-Handling Demo
+
+A small Next.js university dashboard demonstrating route loading and error
+boundaries, custom not-found handling, streaming statistics, and API error
+responses.
+
+Run the app with `npm run dev`, then open `http://localhost:3000/dashboard`.
+The dashboard links to sample student records; try an unknown ID such as
+`/dashboard/students/unknown` to see the custom not-found page.
+
+The sample APIs are `GET /api/stats` and `GET /api/students/STU-1001`.
+Unknown student IDs return a JSON 404 response.
 
 ## Getting Started
 
