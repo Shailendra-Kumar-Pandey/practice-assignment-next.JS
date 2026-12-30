@@ -1,4 +1,16 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VitricIQ University SEO Demo
+
+A university information site demonstrating title templates, student-specific
+metadata, Open Graph and X cards, app icons, sitemap generation, and crawler
+directives for internal routes.
+
+Run locally with `npm run dev`. Configure `NEXT_PUBLIC_SITE_URL` with the
+canonical site origin before deployment; the local fallback uses the reserved
+`.example` domain.
+
+`/dashboard` and `/admin` emit `noindex, nofollow` metadata and are omitted from
+the sitemap. `robots.txt` allows crawlers to read these directives while
+disallowing API routes.
 
 ## Getting Started
 
