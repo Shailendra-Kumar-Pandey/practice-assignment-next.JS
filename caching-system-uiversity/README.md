@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VitricIQ University course caching
 
-## Getting Started
+This Next.js 16 example caches the public course catalog with Cache Components.
+`getCourses()` uses `"use cache"`, `cacheLife("hours")`, and the `courses` tag.
+The admin Server Action validates submitted fields and checks its admin key
+before adding a course. After a successful write, it calls `updateTag("courses")`
+for read-your-own-writes and `revalidatePath("/admin/courses")` to refresh the
+admin page.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `/courses` to see the catalog and `/admin/courses` to add a course. In
+development, the demo admin key is `local-demo-admin`. To use another key, set
+`COURSE_ADMIN_KEY` in `.env.local` and restart the server. Production has no
+fallback key and requires `COURSE_ADMIN_KEY` to be configured.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The sample course store is in memory so additions are lost when the server
+restarts, and separate server instances do not share writes. Replace
+`lib/courses.ts` storage operations with a database for durable or multi-instance
+deployments.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Cache and privacy notes
 
-## Learn More
+Only public course fields are returned by the shared cached function. Student
+records, grades, contact details, and other user-specific information must stay
+out of `getCourses()` and other shared cache scopes; fetch private data in an
+authorized, request-specific data-access path instead.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Applying `force-cache` to every API response is not a good default: some
+responses are personalized or permission-sensitive, and indiscriminate caching
+can retain private data or return stale information after a mutation. Cache
+stable public data deliberately, and choose invalidation and freshness behavior
+for each endpoint.

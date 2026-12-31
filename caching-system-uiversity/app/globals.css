@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f7fb;
+  --foreground: #182332;
+  --muted: #64748b;
+  --accent: #2457a7;
+  --surface: #ffffff;
+  --border: #dce4ef;
 }
 
 @theme inline {
@@ -12,15 +16,227 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #78a8f4;
+  outline-offset: 2px;
+}
+
+.page-shell {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 1100px;
+  min-height: 100vh;
+  padding: 64px 24px;
+}
+
+.hero {
+  background: linear-gradient(135deg, #ffffff 0%, #e8f1ff 100%);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  margin: 10vh auto 0;
+  max-width: 740px;
+  padding: clamp(32px, 7vw, 72px);
+  text-align: center;
+}
+
+.eyebrow,
+.course-code {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin: 12px 0;
+}
+
+h2 {
+  margin: 0 0 10px;
+}
+
+.intro {
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin: 18px auto 28px;
+  max-width: 560px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.button {
+  align-items: center;
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.button:hover {
+  background: #193f7b;
+  text-decoration: none;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.button-secondary {
+  background: white;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.button-secondary:hover {
+  background: #f7faff;
+  color: var(--foreground);
+}
+
+.page-header {
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+}
+
+.page-header h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.course-list {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.course-card,
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.course-card h2 {
+  font-size: 1.2rem;
+  margin: 8px 0;
+}
+
+.course-card p:last-child,
+.panel > p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.course-code {
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.admin-grid {
+  align-items: start;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.course-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.course-form label {
+  display: grid;
+  font-size: 0.9rem;
+  font-weight: 700;
+  gap: 6px;
+}
+
+.course-form input {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.form-message {
+  color: #17643b;
+  margin: 0;
+}
+
+.form-message.error {
+  color: #a32121;
+}
+
+.compact-list {
+  display: grid;
+  gap: 12px;
+  line-height: 1.5;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+@media (max-width: 720px) {
+  .page-shell {
+    padding: 32px 16px;
+  }
+
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    margin-top: 5vh;
+  }
 }
